@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+
+	"github.com/google/shlex"
 )
 
 const (
@@ -36,10 +38,13 @@ func NewExecProvider(params map[string]interface{}) (*ExecProvider, error) {
 }
 
 func (p *ExecProvider) FetchValue() (string, error) {
-	args := strings.Split(p.Params.Command, " ")
+	args, err := shlex.Split(p.Params.Command)
+	if err != nil {
+		return "", err
+	}
 	cmd := exec.Command(args[0], args[1:]...)
 	var out strings.Builder
 	cmd.Stdout = &out
-	err := cmd.Run()
+	err = cmd.Run()
 	return strings.TrimSpace(out.String()), err
 }

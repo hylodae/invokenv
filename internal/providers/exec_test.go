@@ -53,3 +53,17 @@ func TestExecProviderFetchValueOK(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "foo", value)
 }
+
+func TestExecProviderFetchValueQuotes(t *testing.T) {
+	params := map[string]interface{}{
+		"command": `bash -c "echo 'foo'"`,
+	}
+
+	p, err := NewExecProvider(params)
+	assert.Nil(t, err)
+
+	value, err := p.FetchValue()
+
+	assert.Nil(t, err)
+	assert.Equal(t, "foo", value)
+}
